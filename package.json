@@ -1,0 +1,28 @@
+{
+	"name": "koboodds",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"packageManager": "bun@1.4.5",
+	"workspaces": [
+		"packages/*",
+		"services/*",
+		"web/*"
+	],
+	"scripts": {
+		"check": "bun check",
+		"typecheck": "bun check",
+		"test": "bun test",
+		"format": "bun fmt",
+		"format:check": "bun fmt --check",
+		"pre-push": "bun run typecheck && bun run format:check && bun test"
+	},
+	"devDependencies": {
+		"@types/bun": "latest",
+		"drizzle-kit": "latest",
+		"typescript": "latest"
+	},
+	"engines": {
+		"bun": "latest"
+	}
+}

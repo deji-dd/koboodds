@@ -1,0 +1,6 @@
+[fmt]
+useTabs = true
+singleQuote = false
+semi = true
+trailingComma = "all"
+sortImports = true
