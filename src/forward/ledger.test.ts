@@ -16,6 +16,8 @@ const alert: ValueAlert = {
 	awayTeam: "Away FC",
 	selection: "home",
 	selectionLabel: "Home FC to win",
+	marketFavouriteLabel: "Home FC",
+	marketFavouriteProbability: 0.5,
 	fairProbability: 0.5,
 	minimumOdds: 2,
 	bestPrice: 2.1,
@@ -39,11 +41,12 @@ describe("forward ledger", () => {
 	test("formats a readable HTML alert with minimum odds", () => {
 		const text = formatAlertDigest([alert], "Africa/Lagos");
 		expect(text).toContain("Home FC vs Away FC");
-		expect(text).toContain("Home FC to win");
-		expect(text).toContain("Min odds <b>2.00</b>");
+		expect(text).toContain("Value side: <b>Home FC to win</b>");
+		expect(text).toContain("Market favourite: <b>Home FC</b> (50.0%)");
+		expect(text).toContain("min odds <b>2.00</b>");
 		expect(text).toContain("Edge +5.0%");
 		expect(text).toContain("Torn City Bookie");
-		expect(text).toContain("Paper alerts only");
+		expect(text).toContain("not a predicted winner");
 	});
 
 	test("sorts the alert digest by edge, highest first", () => {

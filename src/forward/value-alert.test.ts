@@ -85,6 +85,25 @@ describe("findValueAlerts", () => {
 		expect(alerts).toEqual([]);
 	});
 
+	test("distinguishes the market favourite from the value side", () => {
+		const alerts = findValueAlerts(
+			[
+				event({
+					bookmakers: [
+						bookmaker("betfair_ex_uk", "Betfair Exchange", [1.8, 3.5, 5]),
+						bookmaker("book-a", "Book A", [1.3, 3.0, 7.0]),
+					],
+				}),
+			],
+			Date.parse("2026-12-27T20:00:00Z"),
+		);
+		expect(alerts[0]?.selection).toBe("away");
+		expect(alerts[0]?.marketFavouriteLabel).toBe("Home FC");
+		expect(alerts[0]?.marketFavouriteProbability).toBeGreaterThan(
+			alerts[0]?.fairProbability ?? 1,
+		);
+	});
+
 	test("skips started events and incomplete markets", () => {
 		const started = findValueAlerts(
 			[

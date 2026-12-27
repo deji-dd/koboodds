@@ -41,13 +41,24 @@ export function formatPick(
 		rank === undefined
 			? `<b>Edge +${(alert.expectedValue * 100).toFixed(1)}%</b>`
 			: `<b>#${rank} · Edge +${(alert.expectedValue * 100).toFixed(1)}%</b>`;
-	return [
+	const lines = [
 		heading,
 		`<b>${escapeHtml(alert.homeTeam)} vs ${escapeHtml(alert.awayTeam)}</b>`,
-		`→ <b>${escapeHtml(alert.selectionLabel)}</b>`,
-		`Min odds <b>${alert.minimumOdds.toFixed(2)}</b> · best <b>${alert.bestPrice.toFixed(2)}</b> (${escapeHtml(alert.bookmakerTitle)})`,
-		`Fair ${(alert.fairProbability * 100).toFixed(1)}% · ${escapeHtml(kickoff(alert.commenceTime, timeZone))} Lagos`,
-	].join("\n");
+	];
+	if (
+		typeof alert.marketFavouriteLabel === "string" &&
+		typeof alert.marketFavouriteProbability === "number"
+	) {
+		lines.push(
+			`Market favourite: <b>${escapeHtml(alert.marketFavouriteLabel)}</b> (${(alert.marketFavouriteProbability * 100).toFixed(1)}%)`,
+		);
+	}
+	lines.push(
+		`Value side: <b>${escapeHtml(alert.selectionLabel)}</b> — fair ${(alert.fairProbability * 100).toFixed(1)}%`,
+		`Best <b>${alert.bestPrice.toFixed(2)}</b> (${escapeHtml(alert.bookmakerTitle)}) · min odds <b>${alert.minimumOdds.toFixed(2)}</b>`,
+		`${escapeHtml(kickoff(alert.commenceTime, timeZone))} Lagos`,
+	);
+	return lines.join("\n");
 }
 
 export function formatAlertDigest(
@@ -57,12 +68,12 @@ export function formatAlertDigest(
 	const sorted = sortByEdge(alerts);
 	const header =
 		sorted.length === 1
-			? "🎯 <b>EPL VALUE ALERT</b>"
-			: `🎯 <b>EPL VALUE ALERTS</b>\n<i>${sorted.length} picks · sorted by edge</i>`;
+			? "🎯 <b>EPL VALUE ALERT</b>\n<i>A price edge, not a prediction</i>"
+			: `🎯 <b>EPL VALUE ALERTS</b>\n<i>${sorted.length} picks · sorted by edge · not predictions</i>`;
 	const body = sorted
 		.map((alert, index) => formatPick(alert, timeZone, index + 1))
 		.join("\n\n");
-	return `${header}\n\n${body}\n\n<i>Paper alerts only. On the Torn City Bookie, take a pick only at or above the minimum odds.</i>`;
+	return `${header}\n\n${body}\n\n<i>Paper alerts only. A value side is not a predicted winner. On the Torn City Bookie, take a pick only at or above the minimum odds.</i>`;
 }
 
 export function formatHistory(
@@ -74,7 +85,7 @@ export function formatHistory(
 	}
 	const top = sortByEdge(alerts).slice(0, 10);
 	return [
-		`<b>Recorded alerts — highest edge first</b>\n<i>${alerts.length} total · showing ${top.length}</i>`,
+		`<b>Recorded alerts — highest edge first</b>\n<i>${alerts.length} total · showing ${top.length} · not predictions</i>`,
 		...top.map((alert, index) => {
 			return [
 				`<b>#${index + 1} · +${(alert.expectedValue * 100).toFixed(1)}% edge</b>`,

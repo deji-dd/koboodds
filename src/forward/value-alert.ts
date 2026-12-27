@@ -19,6 +19,8 @@ export interface ValueAlert {
 	awayTeam: string;
 	selection: OutcomeSelection;
 	selectionLabel: string;
+	marketFavouriteLabel: string;
+	marketFavouriteProbability: number;
 	fairProbability: number;
 	minimumOdds: number;
 	bestPrice: number;
@@ -161,6 +163,19 @@ export function findValueAlerts(
 				: selection === "home"
 					? `${event.home_team} to win`
 					: `${event.away_team} to win`;
+		let favouriteIndex = 0;
+		for (let index = 1; index < 3; index += 1) {
+			if (fair[index]! > fair[favouriteIndex]!) {
+				favouriteIndex = index;
+			}
+		}
+		const favouriteSelection = OUTCOME_SELECTIONS[favouriteIndex]!;
+		const marketFavouriteLabel =
+			favouriteSelection === "draw"
+				? "Draw"
+				: favouriteSelection === "home"
+					? event.home_team
+					: event.away_team;
 		const fairProbability = fair[selectionIndex]!;
 		alerts.push({
 			eventId: event.id,
@@ -169,6 +184,8 @@ export function findValueAlerts(
 			awayTeam: event.away_team,
 			selection,
 			selectionLabel,
+			marketFavouriteLabel,
+			marketFavouriteProbability: fair[favouriteIndex]!,
 			fairProbability,
 			minimumOdds: 1 / fairProbability,
 			bestPrice: best[selectionIndex]!.price,

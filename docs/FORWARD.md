@@ -40,6 +40,17 @@ labelled, but it is not the same evidence as this EPL lead.
 - Only matches whose `commence_time` is after the snapshot time are eligible.
 - **Presentation:** alerts in a digest are sorted by edge, highest first. The list shows the match, selection, minimum odds, best price/bookmaker, fair chance and kickoff. `/history` is also highest edge first (latest 10 of the recorded alerts).
 
+## What the selection means
+
+An alert is **not a prediction of who will win**. The market favourite line is the
+betting market's most likely outcome. The **value side** is simply the outcome
+whose offered price gives the best expected value against the exchange's fair
+probabilities. It is often a draw or underdog because the favourite's price is
+usually shorter. For example, if the market has Manchester City at 59% but a
+bookmaker offers Tottenham at 5.10 against a fair chance near 19.9%, the alert
+may say "Value side: Tottenham" with a small +1.3% edge. That does not say
+Tottenham are likely to win.
+
 ## How to read an alert
 
 Example fields:
