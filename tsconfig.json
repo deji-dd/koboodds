@@ -15,19 +15,15 @@
 		"paths": {
 			"@koboodds/core": ["./packages/core/src/index.ts"],
 			"@koboodds/core/*": ["./packages/core/src/*"],
-			"@koboodds/odds": ["./packages/odds/src/index.ts"],
-			"@koboodds/odds/*": ["./packages/odds/src/*"],
-			"@koboodds/db": ["./packages/db/src/index.ts"],
-			"@koboodds/api": ["./services/api/src/index.ts"],
-			"@koboodds/bot": ["./services/bot/src/index.ts"],
-			"@koboodds/worker": ["./services/worker/src/index.ts"]
+			"@koboodds/odds": ["./src/odds/index.ts"],
+			"@koboodds/db": ["./src/db/index.ts"]
 		}
 	},
 	"include": [
 		"packages/**/*.ts",
-		"services/**/*.ts",
+		"src/**/*.ts",
 		"scripts/**/*.ts",
 		"drizzle.config.ts"
 	],
-	"exclude": ["node_modules", "web", "dist"]
+	"exclude": ["node_modules", "dist"]
 }

@@ -1,7 +1,11 @@
 # koboodds — Plan & Brief
 
 **Created:** 2026-12-18
-**Status:** Phase 0 — planning. No implementation yet.
+**Status:** NO CONFIRMED EDGE. The EPL, multi-league/sport and other-market/model
+screens failed. A sharp-book-value screen passed its 77-candidate-corrected gate
+but **failed fresh 2026/27 confirmation**. See `docs/VALIDATION.md`,
+`docs/EXPANSION.md`, `docs/EXPANSION-2.md`, `docs/EXPANSION-3.md` and
+`docs/EXPANSION-3-CONFIRM.md`. Phase 0 gate PASS is recorded in `docs/DATA.md`.
 **Repo:** `/Users/mac/Dev/Repos/koboodds`
 **Related:** archived `deji-dd/kobosol` (retired 2026-12-18 — do not revive), `sentinel-v2` (pattern reference only).
 
@@ -72,7 +76,9 @@ valuable output.
 - **Timezone:** store UTC epoch milliseconds; display `Africa/Lagos` in the bot.
 
 Do not widen the league, market, sport or bet types without explicit owner
-approval. One league, one market is the experiment.
+approval. One league, one market was the original experiment. The owner
+explicitly approved a separate expansion screen on 2026-12-27; it is fixed in
+`docs/EXPANSION.md` and also failed.
 
 ---
 
@@ -165,24 +171,28 @@ two-way vs three-way sums, rounding).
 
 ## 6. Architecture (planned)
 
-Bun + TypeScript monorepo. The workspace skeleton exists with placeholders:
+Bun + TypeScript. One root app package with one separate workspace for the pure
+domain code:
 
 ```
-packages/core     pure odds math, models, CLV, staking, tests — no I/O
-packages/odds     provider clients and parsers
-packages/db       Drizzle schema, migrations, Postgres client
-services/worker   scheduled: fetch odds, snapshot, predictions, paper ledger, digest
-services/api      Elysia: /health, later Mini App API
-services/bot      grammY: commands and scheduled Telegram digest
-web               optional kobosol-style Mini App (later; bot first)
-scripts           backfill, historical screen, dev helpers
-docs              PLAN.md (this file), DATA.md, VALIDATION.md
+packages/core   pure odds math, models, CLV, staking, tests — no I/O
+src/odds        provider clients and parsers
+src/db          Drizzle schema, migrations, Postgres client
+src/jobs        scheduled: fetch odds, snapshot, predictions, paper ledger, digest
+src/bot         grammY: commands and scheduled Telegram digest
+scripts         backfill, historical screen, dev helpers
+docs            PLAN.md (this file), DATA.md, VALIDATION.md
 ```
 
 Rules:
 
 - `packages/core` is pure and has no network or database calls; its tests must
   be deterministic.
+- Keep the app as modules in the root package. Do not create separate packages
+  for odds, DB, jobs or the bot, or separate worker/API services, unless there
+  is a concrete independent consumer or deployment.
+- Add an API only if an approved Mini App needs one. Add a web workspace only
+  when that app is approved; neither is part of the current phases.
 - Shared live/backtest logic lives in core; scripts must not contain a second
   implementation that drifts from the bot.
 - Postgres + Drizzle. Use a new local role/database `koboodds`; never touch
@@ -190,8 +200,10 @@ Rules:
 - Env names are in `.env.example` (`DATABASE_URL`, `TELEGRAM_BOT_TOKEN`,
   `TELEGRAM_OWNER_ID`, `ODDS_API_KEY`, `PAPER_BANKROLL_UNITS`,
   `PAPER_STAKE_UNITS`, `WITHHOLDING_TAX_RATE`, `TIMEZONE`, …).
-- **No deploy workflow yet.** Deployment and production are out of scope until
-  a gate passes and the owner approves.
+- **Deployment was approved on 2026-12-27 for the paper-only forward alert
+  bot.** `docs/DEPLOY.md` documents the one production workflow. No
+  bet-placement, wallet or real-money capability is deployed, and the old
+  "no deploy" rule still applies to every other unapproved capability.
 
 Suggested tables (minimum; refine in Phase 1): `events`, `odds_snapshots`,
 `predictions`, `picks`, `paper_ledger`, `results`, `ingest_runs`. A pick must
@@ -261,6 +273,10 @@ Do:
 - **Before looking at results**, write the pre-registration in
   `docs/VALIDATION.md`: exact model, features, thresholds, sample period, pass
   rule. No goalpost moves.
+- Pre-register **one primary candidate**. The other models are baselines or
+  robustness checks only, never additional candidate attempts after results are
+  seen. The no-retuning rule applies to the whole candidate family, not just
+  the primary.
 - Score against the closing line and paper ROI after margin and tax.
 
 **Gate (fixed now):** the candidate must show, out-of-sample:
@@ -304,10 +320,58 @@ stop.
 
 ---
 
-## 10. First task for the next agent (do exactly this)
+## 10. Next step
 
-1. Read `AGENTS.md`, `README.md` and this file.
-2. Do **Phase 0 only**: fill `docs/DATA.md`, verify providers, report.
-3. Do not write application code yet, do not add a deploy workflow, do not
-   deploy, do not spend money, do not touch kobosol or sentinel-v2.
-4. Stop with the findings and wait for the owner's Phase 1 go-ahead.
+Phase 2 ran once against the pre-registered rules and **failed**. The answer is
+**NO EDGE — stop**. Do not start Phase 3, retune the model, start another
+candidate on this data, add a deploy workflow, deploy, spend money, or touch
+kobosol or sentinel-v2. The result is in `docs/VALIDATION.md`.
+
+The owner subsequently asked (2026-12-27) to test whether other leagues, sports
+or pooled candidates had an edge. That separate, once-only screen is in
+`docs/EXPANSION.md`: 29 candidates on new data, with Holm–Bonferroni control
+across the full family. It **also failed — NO EDGE**. This does not reopen the
+EPL data or Phase 3. Do not add another candidate on these expansion data
+either; a further attempt would need genuinely new data and a new
+pre-registration.
+
+The owner then asked for other directions (other markets, better models). That
+second once-only round is in `docs/EXPANSION-2.md`: 24 candidates on the top
+five leagues (over/under 2.5, time-weighted Poisson, Dixon–Coles low-score
+adjustment, best-price execution), with Holm correction across all 53
+candidates tested across both rounds. It **also failed — NO EDGE**. Do not add
+candidates on these data; no 2026-27 confirmation was triggered because nothing
+passed. Phase 3 is not approved.
+
+The owner then asked for any further direction and gave broad latitude. A third
+round tested **sharp-book value**: Betfair Exchange (and, in 2024/25 only,
+Pinnacle) pre-closing no-vig probabilities as the fair price against B365 or
+best-listed prices. One candidate passed the 77-test-corrected gate —
+`sharp:exchange-best:E0`, with 360 picks, +9.99% ROI at 0% tax, mean log CLV
++1.842% and both seasons positive. That was a lead, not an edge. It failed its
+pre-registered fresh 2026/27 primary confirmation on the both-halves condition
+(900 picks, +5.20% ROI, +2.145% CLV, halves -4.44% / +14.83%). The exact EPL
+sample was only 38 picks and lost money; a secondary top-five pooled sample was
+strongly positive but was pre-registered as descriptive only. See
+`docs/EXPANSION-3.md` and `docs/EXPANSION-3-CONFIRM.md`. The lead is
+**unconfirmed**. Do not start Phase 3 or add post-hoc candidates on 2026/27.
+
+## 11. Owner-approved forward alert bot (2026-12-27)
+
+After the round-3 lead, the owner asked for normal Telegram match/selection
+alerts to use with the Torn City in-game Bookie. This is **paper-only alerting**,
+not Phase 3 and not a bet-placement integration. `docs/FORWARD.md` fixes the
+rule: EPL only, Betfair Exchange pre-closing no-vig fair probability, best
+price among other API bookmakers, EV > 1 alert, first qualifying snapshot per
+match, 0% tax, one-unit paper tracking. The bot is owner-only, has no Torn City
+login, and needs a fresh Telegram bot token (kobosol's retired token/database
+must not be reused). It is implemented in `src/forward`, `src/odds/the-odds-api.ts`
+and `scripts/forward-bot.ts`.
+
+The same day the owner approved production deployment for this paper alert
+service: `Dockerfile`, `docker-compose.yml`, `.github/workflows/deploy.yml`,
+`scripts/sync-env.sh` and `scripts/deploy.sh`; see `docs/DEPLOY.md`. The
+workflow is validate/test → build/push GHCR → deploy via Tailscale/SSH → health
+check on port 3006. `.env.production` is synced with `bun run sync:env`. The
+state ledger is on a named Docker volume. GitHub secrets
+`TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` are to be added by the owner.

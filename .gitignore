@@ -10,3 +10,6 @@ research/data/
 *.parquet
 .DS_Store
 *.tsbuildinfo
+
+__pycache__/
+*.pyc

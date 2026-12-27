@@ -1,0 +1,474 @@
+{
+	"id": "ca2ee647-82ba-4ff9-81b2-e49849928987",
+	"prevId": "00000000-0000-0000-0000-000000000000",
+	"version": "7",
+	"dialect": "postgresql",
+	"tables": {
+		"public.events": {
+			"name": "events",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true,
+					"default": "gen_random_uuid()"
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source_event_id": {
+					"name": "source_event_id",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"competition": {
+					"name": "competition",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'EPL'"
+				},
+				"season": {
+					"name": "season",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kickoff_at": {
+					"name": "kickoff_at",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"home_team": {
+					"name": "home_team",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"away_team": {
+					"name": "away_team",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"events_source_event_unique": {
+					"name": "events_source_event_unique",
+					"columns": [
+						{
+							"expression": "source",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "source_event_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": true,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"events_kickoff_at_idx": {
+					"name": "events_kickoff_at_idx",
+					"columns": [
+						{
+							"expression": "kickoff_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"events_kickoff_at_non_negative": {
+					"name": "events_kickoff_at_non_negative",
+					"value": "\"events\".\"kickoff_at\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.ingest_runs": {
+			"name": "ingest_runs",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "bigserial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"kind": {
+					"name": "kind",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"status": {
+					"name": "status",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'running'"
+				},
+				"started_at": {
+					"name": "started_at",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"finished_at": {
+					"name": "finished_at",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"rows_read": {
+					"name": "rows_read",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"rows_written": {
+					"name": "rows_written",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true,
+					"default": 0
+				},
+				"error": {
+					"name": "error",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				}
+			},
+			"indexes": {
+				"ingest_runs_started_at_idx": {
+					"name": "ingest_runs_started_at_idx",
+					"columns": [
+						{
+							"expression": "started_at",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"ingest_runs_status_valid": {
+					"name": "ingest_runs_status_valid",
+					"value": "\"ingest_runs\".\"status\" in ('running', 'succeeded', 'failed')"
+				},
+				"ingest_runs_started_at_non_negative": {
+					"name": "ingest_runs_started_at_non_negative",
+					"value": "\"ingest_runs\".\"started_at\" >= 0"
+				},
+				"ingest_runs_finished_at_valid": {
+					"name": "ingest_runs_finished_at_valid",
+					"value": "\"ingest_runs\".\"finished_at\" is null or \"ingest_runs\".\"finished_at\" >= \"ingest_runs\".\"started_at\""
+				},
+				"ingest_runs_rows_read_non_negative": {
+					"name": "ingest_runs_rows_read_non_negative",
+					"value": "\"ingest_runs\".\"rows_read\" >= 0"
+				},
+				"ingest_runs_rows_written_non_negative": {
+					"name": "ingest_runs_rows_written_non_negative",
+					"value": "\"ingest_runs\".\"rows_written\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.odds_snapshots": {
+			"name": "odds_snapshots",
+			"schema": "",
+			"columns": {
+				"id": {
+					"name": "id",
+					"type": "bigserial",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"event_id": {
+					"name": "event_id",
+					"type": "uuid",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"bookmaker": {
+					"name": "bookmaker",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"market": {
+					"name": "market",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true,
+					"default": "'1X2'"
+				},
+				"selection": {
+					"name": "selection",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"decimal_odds": {
+					"name": "decimal_odds",
+					"type": "double precision",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"observed_at": {
+					"name": "observed_at",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"fetched_at": {
+					"name": "fetched_at",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"is_closing": {
+					"name": "is_closing",
+					"type": "boolean",
+					"primaryKey": false,
+					"notNull": true,
+					"default": false
+				},
+				"closing_basis": {
+					"name": "closing_basis",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": false
+				},
+				"raw": {
+					"name": "raw",
+					"type": "jsonb",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {
+				"odds_snapshots_event_idx": {
+					"name": "odds_snapshots_event_idx",
+					"columns": [
+						{
+							"expression": "event_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				},
+				"odds_snapshots_lookup_idx": {
+					"name": "odds_snapshots_lookup_idx",
+					"columns": [
+						{
+							"expression": "event_id",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "bookmaker",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "market",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						},
+						{
+							"expression": "selection",
+							"isExpression": false,
+							"asc": true,
+							"nulls": "last"
+						}
+					],
+					"isUnique": false,
+					"concurrently": false,
+					"method": "btree",
+					"with": {}
+				}
+			},
+			"foreignKeys": {
+				"odds_snapshots_event_id_events_id_fk": {
+					"name": "odds_snapshots_event_id_events_id_fk",
+					"tableFrom": "odds_snapshots",
+					"tableTo": "events",
+					"columnsFrom": ["event_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"odds_snapshots_decimal_odds_gt_one": {
+					"name": "odds_snapshots_decimal_odds_gt_one",
+					"value": "\"odds_snapshots\".\"decimal_odds\" > 1"
+				},
+				"odds_snapshots_selection_valid": {
+					"name": "odds_snapshots_selection_valid",
+					"value": "\"odds_snapshots\".\"selection\" in ('home', 'draw', 'away')"
+				},
+				"odds_snapshots_closing_basis_valid": {
+					"name": "odds_snapshots_closing_basis_valid",
+					"value": "(not \"odds_snapshots\".\"is_closing\" and \"odds_snapshots\".\"closing_basis\" is null) or (\"odds_snapshots\".\"is_closing\" and \"odds_snapshots\".\"closing_basis\" is not null and \"odds_snapshots\".\"closing_basis\" in ('provider_column', 'last_pre_kickoff'))"
+				},
+				"odds_snapshots_observed_at_non_negative": {
+					"name": "odds_snapshots_observed_at_non_negative",
+					"value": "\"odds_snapshots\".\"observed_at\" is null or \"odds_snapshots\".\"observed_at\" >= 0"
+				},
+				"odds_snapshots_fetched_at_non_negative": {
+					"name": "odds_snapshots_fetched_at_non_negative",
+					"value": "\"odds_snapshots\".\"fetched_at\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		},
+		"public.results": {
+			"name": "results",
+			"schema": "",
+			"columns": {
+				"event_id": {
+					"name": "event_id",
+					"type": "uuid",
+					"primaryKey": true,
+					"notNull": true
+				},
+				"home_goals": {
+					"name": "home_goals",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"away_goals": {
+					"name": "away_goals",
+					"type": "integer",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"outcome": {
+					"name": "outcome",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"source": {
+					"name": "source",
+					"type": "text",
+					"primaryKey": false,
+					"notNull": true
+				},
+				"fetched_at": {
+					"name": "fetched_at",
+					"type": "bigint",
+					"primaryKey": false,
+					"notNull": true
+				}
+			},
+			"indexes": {},
+			"foreignKeys": {
+				"results_event_id_events_id_fk": {
+					"name": "results_event_id_events_id_fk",
+					"tableFrom": "results",
+					"tableTo": "events",
+					"columnsFrom": ["event_id"],
+					"columnsTo": ["id"],
+					"onDelete": "no action",
+					"onUpdate": "no action"
+				}
+			},
+			"compositePrimaryKeys": {},
+			"uniqueConstraints": {},
+			"policies": {},
+			"checkConstraints": {
+				"results_home_goals_non_negative": {
+					"name": "results_home_goals_non_negative",
+					"value": "\"results\".\"home_goals\" >= 0"
+				},
+				"results_away_goals_non_negative": {
+					"name": "results_away_goals_non_negative",
+					"value": "\"results\".\"away_goals\" >= 0"
+				},
+				"results_outcome_matches_score": {
+					"name": "results_outcome_matches_score",
+					"value": "(\"results\".\"outcome\" = 'home' and \"results\".\"home_goals\" > \"results\".\"away_goals\") or (\"results\".\"outcome\" = 'draw' and \"results\".\"home_goals\" = \"results\".\"away_goals\") or (\"results\".\"outcome\" = 'away' and \"results\".\"home_goals\" < \"results\".\"away_goals\")"
+				},
+				"results_fetched_at_non_negative": {
+					"name": "results_fetched_at_non_negative",
+					"value": "\"results\".\"fetched_at\" >= 0"
+				}
+			},
+			"isRLSEnabled": false
+		}
+	},
+	"enums": {},
+	"schemas": {},
+	"sequences": {},
+	"roles": {},
+	"policies": {},
+	"views": {},
+	"_meta": {
+		"columns": {},
+		"schemas": {},
+		"tables": {}
+	}
+}
