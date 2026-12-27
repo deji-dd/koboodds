@@ -375,3 +375,14 @@ workflow is validate/test → build/push GHCR → deploy via Tailscale/SSH → h
 check on port 3006. `.env.production` is synced with `bun run sync:env`. The
 state ledger is on a named Docker volume. GitHub secrets
 `TS_OAUTH_CLIENT_ID` / `TS_OAUTH_SECRET` are to be added by the owner.
+
+## 12. Horse-racing test (2026-12-27)
+
+The owner asked whether the sharp-price idea had been tested on horse racing.
+A pre-registered screen on the free PuntersEdge Australian samples (September
+and October 2026; thoroughbred and harness only) used `consensus_open_price`
+as the fair price and the best baseline opening bookmaker price as the offer.
+The 3-candidate family (thoroughbred, harness, all horse) is fixed in
+`docs/EXPANSION-4.md`. Result: **NO EDGE** — only 53/11/64 qualifying picks
+(minimum 100), no CLV CI above zero, and all-horse ROI -41.5%. The live EPL
+alert bot is unchanged. A multi-runner-per-race variant remains untested.

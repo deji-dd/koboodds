@@ -1,6 +1,6 @@
 # koboodds
 
-**Status: NO CONFIRMED EDGE.** The EPL, multi-league/sport and other-markets/model rounds failed. A later sharp-book-value screen produced one lead that passed the 77-test-corrected gate, but it failed its fresh 2026/27 confirmation. See [docs/VALIDATION.md](docs/VALIDATION.md), [docs/EXPANSION.md](docs/EXPANSION.md), [docs/EXPANSION-2.md](docs/EXPANSION-2.md), [docs/EXPANSION-3.md](docs/EXPANSION-3.md) and [docs/EXPANSION-3-CONFIRM.md](docs/EXPANSION-3-CONFIRM.md). Source of truth: [docs/PLAN.md](docs/PLAN.md).
+**Status: NO CONFIRMED EDGE.** The EPL, multi-league/sport, other-markets/model and horse-racing rounds failed. A later sharp-book-value screen produced one lead that passed the 77-test-corrected gate, but it failed its fresh 2026/27 confirmation. See [docs/VALIDATION.md](docs/VALIDATION.md), [docs/EXPANSION.md](docs/EXPANSION.md), [docs/EXPANSION-2.md](docs/EXPANSION-2.md), [docs/EXPANSION-3.md](docs/EXPANSION-3.md), [docs/EXPANSION-3-CONFIRM.md](docs/EXPANSION-3-CONFIRM.md) and [docs/EXPANSION-4.md](docs/EXPANSION-4.md). Source of truth: [docs/PLAN.md](docs/PLAN.md).
 
 A private, owner-only Telegram bot that analyses football odds and sends back a short list of candidate selections — with the numbers behind each one — and records every pick on paper. It is an analyst, not a bettor: no bookmaker login, no bet placement, no money movement.
 

@@ -17,6 +17,7 @@
 		"expansion2:screen": "bun run scripts/expansion-round2-screen.ts",
 		"expansion3:screen": "bun run scripts/expansion-round3-screen.ts",
 		"expansion3:confirm": "bun run scripts/expansion-round3-confirm.ts",
+		"expansion4:racing": "bun run scripts/expansion-round4-racing-screen.ts",
 		"forward:preview": "bun --env-file=.env.development run scripts/forward-preview.ts",
 		"forward:bot": "bun --env-file=.env.development run scripts/forward-bot.ts",
 		"sync:env": "bash scripts/sync-env.sh",

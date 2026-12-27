@@ -34,6 +34,12 @@ rules that are easy to forget.
   pre-registered secondary top-five sample was strongly positive but is
   descriptive only. Treat it as an unconfirmed lead: do not call it an edge, do
   not start Phase 3, and do not add candidates after seeing 2026/27.
+- **Horse-racing test (EXPANSION-4) FAILED — NO EDGE, underpowered.** The
+  pre-registered consensus-fair/best-opening screen on PuntersEdge Sep-Oct 2026
+  (thoroughbred, harness, all horse) produced only 53/11/64 picks (needed 100),
+  no CLV CI above zero, and 64 was -41.5% ROI. See `docs/EXPANSION-4.md`. This
+  did not change the live EPL alert bot. A multi-runner-per-race variant was
+  not tested (300 EV>1 runner quotes existed before the one-pick-per-race rule).
 - **Owner-approved forward alert bot (2026-12-27):** code in
   `src/forward`, `src/odds/the-odds-api.ts`, `scripts/forward-bot.ts` and
   `scripts/forward-preview.ts`; rules/setup in `docs/FORWARD.md`. It is
