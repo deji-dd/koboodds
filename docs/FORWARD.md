@@ -38,6 +38,7 @@ labelled, but it is not the same evidence as this EPL lead.
 - **Settlement:** one flat paper unit at the displayed best price; 0% tax, as
   the owner stated. This is a paper tracker, not a staking instruction.
 - Only matches whose `commence_time` is after the snapshot time are eligible.
+- **Presentation:** alerts in a digest are sorted by edge, highest first. The list shows the match, selection, minimum odds, best price/bookmaker, fair chance and kickoff. `/history` is also highest edge first (latest 10 of the recorded alerts).
 
 ## How to read an alert
 

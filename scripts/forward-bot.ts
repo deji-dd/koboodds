@@ -115,7 +115,7 @@ bot.command("start", (ctx) =>
 			"/shortlist — picks from the latest odds check",
 			"/refresh — check current odds now (costs one Odds API credit)",
 			"/status — last check, alerts and API credits",
-			"/history — recent alerts",
+			"/history — recorded alerts, highest edge first",
 			"/help — this message",
 		].join("\n"),
 		{ parse_mode: "HTML" },
@@ -129,7 +129,7 @@ bot.command("help", (ctx) =>
 			"/shortlist — picks from the latest odds check",
 			"/refresh — check current odds now (costs one Odds API credit)",
 			"/status — last check, alerts and API credits",
-			"/history — recent alerts",
+			"/history — recorded alerts, highest edge first",
 			"/help — this message",
 			"",
 			"An alert gives a match, selection and minimum odds. Check the Torn City Bookie yourself; the bot does not touch Torn City.",
@@ -168,7 +168,7 @@ bot.command("refresh", async (ctx) => {
 });
 
 bot.command("status", (ctx) =>
-	ctx.reply(formatStatus(state), { parse_mode: "HTML" }),
+	ctx.reply(formatStatus(state, config.timeZone), { parse_mode: "HTML" }),
 );
 
 bot.command("history", (ctx) =>
@@ -214,7 +214,7 @@ await bot.api
 		{ command: "shortlist", description: "Picks from the latest odds check" },
 		{ command: "refresh", description: "Check current odds now" },
 		{ command: "status", description: "Last check and API credits" },
-		{ command: "history", description: "Recent alerts" },
+		{ command: "history", description: "Recorded alerts, highest edge first" },
 		{ command: "help", description: "Command list" },
 	])
 	.catch((error: unknown) => {

@@ -40,9 +40,19 @@ describe("forward ledger", () => {
 		const text = formatAlertDigest([alert], "Africa/Lagos");
 		expect(text).toContain("Home FC vs Away FC");
 		expect(text).toContain("Home FC to win");
-		expect(text).toContain("Minimum odds: <b>2.00</b>");
-		expect(text).toContain("edge +5.0%");
+		expect(text).toContain("Min odds <b>2.00</b>");
+		expect(text).toContain("Edge +5.0%");
 		expect(text).toContain("Torn City Bookie");
-		expect(text).toContain("No bet is placed");
+		expect(text).toContain("Paper alerts only");
+	});
+
+	test("sorts the alert digest by edge, highest first", () => {
+		const lower = { ...alert, eventId: "evt-2", expectedValue: 0.01 };
+		const higher = { ...alert, eventId: "evt-3", expectedValue: 0.12 };
+		const text = formatAlertDigest([lower, higher], "Africa/Lagos");
+		expect(text.indexOf("Edge +12.0%")).toBeLessThan(
+			text.indexOf("Edge +1.0%"),
+		);
+		expect(text.indexOf("#1")).toBeLessThan(text.indexOf("#2"));
 	});
 });
