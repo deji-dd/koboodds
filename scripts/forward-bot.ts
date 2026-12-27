@@ -63,7 +63,10 @@ async function runCheck(sendAlerts: boolean): Promise<{
 		const upcoming = snapshot.events.filter(
 			(event) => Date.parse(event.commence_time) > nowMs,
 		);
-		const qualifiers = findValueAlerts(snapshot.events, nowMs);
+		const allQualifiers = findValueAlerts(snapshot.events, nowMs);
+		const qualifiers = allQualifiers.filter(
+			(alert) => alert.expectedValue >= config.minimumEdge,
+		);
 		const newAlerts = selectNewAlerts(state, qualifiers);
 		let nextState = updateLastCheck(
 			state,
@@ -159,7 +162,7 @@ bot.command("refresh", async (ctx) => {
 	try {
 		const result = await runCheck(true);
 		return ctx.reply(
-			`Checked ${result.eligibleMatches} upcoming EPL matches. Qualifying picks: ${result.qualifiers}. New alerts sent: ${result.newAlerts}.`,
+			`Checked ${result.eligibleMatches} upcoming EPL matches. Picks above the +${(config.minimumEdge * 100).toFixed(1)}% edge filter: ${result.qualifiers}. New alerts sent: ${result.newAlerts}.`,
 		);
 	} catch (error) {
 		return ctx.reply(
@@ -169,11 +172,13 @@ bot.command("refresh", async (ctx) => {
 });
 
 bot.command("status", (ctx) =>
-	ctx.reply(formatStatus(state, config.timeZone), { parse_mode: "HTML" }),
+	ctx.reply(formatStatus(state, config.timeZone, config.minimumEdge), {
+		parse_mode: "HTML",
+	}),
 );
 
 bot.command("history", (ctx) =>
-	ctx.reply(formatHistory(state.alerts, config.timeZone), {
+	ctx.reply(formatHistory(state.alerts, config.timeZone, config.minimumEdge), {
 		parse_mode: "HTML",
 	}),
 );

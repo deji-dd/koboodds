@@ -61,7 +61,8 @@ The production env needs at least:
 - `ODDS_API_KEY`
 - `TELEGRAM_BOT_TOKEN` (fresh bot; do not reuse kobosol)
 - `TELEGRAM_OWNER_ID` (numeric; quotes are accepted)
-- optional `TELEGRAM_CHAT_ID`, `FORWARD_POLL_MINUTES` (default 120)
+- optional `TELEGRAM_CHAT_ID`, `FORWARD_POLL_MINUTES` (default 120),
+  `FORWARD_MIN_EDGE` (default 0.02 = +2%; set 0 to disable the filter)
 
 ## How to deploy
 

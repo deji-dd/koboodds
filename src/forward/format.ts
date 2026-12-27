@@ -79,13 +79,17 @@ export function formatAlertDigest(
 export function formatHistory(
 	alerts: readonly ForwardAlert[],
 	timeZone: string,
+	minimumEdge = 0,
 ): string {
-	if (alerts.length === 0) {
-		return "No forward alerts recorded yet.";
+	const filtered = alerts.filter((alert) => alert.expectedValue >= minimumEdge);
+	if (filtered.length === 0) {
+		return minimumEdge > 0
+			? `No recorded alerts at or above +${(minimumEdge * 100).toFixed(1)}% edge yet.`
+			: "No forward alerts recorded yet.";
 	}
-	const top = sortByEdge(alerts).slice(0, 10);
+	const top = sortByEdge(filtered).slice(0, 10);
 	return [
-		`<b>Recorded alerts — highest edge first</b>\n<i>${alerts.length} total · showing ${top.length} · not predictions</i>`,
+		`<b>Recorded alerts — highest edge first</b>\n<i>${filtered.length} at ≥ +${(minimumEdge * 100).toFixed(1)}% edge · showing ${top.length} · not predictions</i>`,
 		...top.map((alert, index) => {
 			return [
 				`<b>#${index + 1} · +${(alert.expectedValue * 100).toFixed(1)}% edge</b>`,
@@ -99,6 +103,7 @@ export function formatHistory(
 export function formatStatus(
 	state: ForwardState,
 	timeZone = "Africa/Lagos",
+	minimumEdge = 0,
 ): string {
 	const check = state.lastCheck;
 	const quota =
@@ -112,6 +117,7 @@ export function formatStatus(
 		"📊 <b>koboodds status</b>",
 		`Last check: ${escapeHtml(kickoff(check.checkedAt, timeZone))} Lagos`,
 		`EPL matches: ${check.eligibleMatches} · qualifying now: ${check.qualifiers.length}`,
+		`Edge filter: ≥ +${(minimumEdge * 100).toFixed(1)}%`,
 		`Alerts recorded: ${state.alerts.length}`,
 		`Odds API credits left: ${quota}`,
 		"<i>Paper only. No bet is placed.</i>",

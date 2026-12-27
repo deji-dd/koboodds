@@ -9,12 +9,17 @@ const snapshot = await fetchEplOdds({
 	baseUrl: config.oddsApiBaseUrl,
 });
 const nowMs = Date.parse(snapshot.fetchedAt);
-const alerts = findValueAlerts(snapshot.events, nowMs);
+const allAlerts = findValueAlerts(snapshot.events, nowMs);
+const alerts = allAlerts.filter(
+	(alert) => alert.expectedValue >= config.minimumEdge,
+);
 console.log(
 	`Fetched ${snapshot.fetchedAt}; upcoming EPL events: ${
 		snapshot.events.filter((event) => Date.parse(event.commence_time) > nowMs)
 			.length
-	}; qualifying picks: ${alerts.length}; credits remaining: ${
+	}; picks above the +${(config.minimumEdge * 100).toFixed(1)}% edge filter: ${
+		alerts.length
+	} of ${allAlerts.length}; credits remaining: ${
 		snapshot.quota.remaining ?? "unknown"
 	}`,
 );

@@ -38,6 +38,7 @@ labelled, but it is not the same evidence as this EPL lead.
 - **Settlement:** one flat paper unit at the displayed best price; 0% tax, as
   the owner stated. This is a paper tracker, not a staking instruction.
 - Only matches whose `commence_time` is after the snapshot time are eligible.
+- **Edge filter (owner request, 2026-12-27):** an alert is emitted only when `expectedValue >= FORWARD_MIN_EDGE` (default **0.02 = +2%**; set 0 to disable). This is an alert-noise filter; the original 360-pick screen used any edge >0. On those already-inspected 2024/25-2025/26 picks, the ≥2% subset was 103 picks at +18.66% ROI — descriptive and post-hoc, not new evidence. The first qualifying snapshot must now also clear the filter before it is recorded.
 - **Presentation:** alerts in a digest are sorted by edge, highest first. The list shows the match, selection, minimum odds, best price/bookmaker, fair chance and kickoff. `/history` is also highest edge first (latest 10 of the recorded alerts).
 
 ## What the selection means
@@ -85,8 +86,9 @@ Required environment (`.env.development`, gitignored):
 - `TELEGRAM_OWNER_ID` — your numeric Telegram user id (for example from
   @userinfobot). Optional `TELEGRAM_CHAT_ID` otherwise defaults to the owner id.
 
-Optional: `FORWARD_POLL_MINUTES=120` (default), `FORWARD_STATE_PATH`,
-`TIMEZONE` (default `Africa/Lagos`).
+Optional: `FORWARD_POLL_MINUTES=120` (default), `FORWARD_MIN_EDGE=0.02`
+(default; 0 disables the filter), `FORWARD_STATE_PATH`, `TIMEZONE` (default
+`Africa/Lagos`).
 
 Commands:
 

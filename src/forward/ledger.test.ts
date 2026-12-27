@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { formatAlertDigest } from "./format";
+import { formatAlertDigest, formatHistory, formatStatus } from "./format";
 import {
 	alertIdFor,
 	emptyForwardState,
@@ -47,6 +47,29 @@ describe("forward ledger", () => {
 		expect(text).toContain("Edge +5.0%");
 		expect(text).toContain("Torn City Bookie");
 		expect(text).toContain("not a predicted winner");
+	});
+
+	test("history and status respect the minimum edge filter", () => {
+		const state = emptyForwardState();
+		const recorded = recordAlerts(
+			state,
+			[alert, { ...alert, eventId: "evt-2", expectedValue: 0.01 }],
+			"2026-12-27T20:00:00Z",
+		);
+		expect(formatHistory(recorded.alerts, "Africa/Lagos", 0.02)).toContain(
+			"Home FC vs Away FC",
+		);
+		expect(formatHistory(recorded.alerts, "Africa/Lagos", 0.02)).not.toContain(
+			"Edge +1.0%",
+		);
+		const check = {
+			checkedAt: "2026-12-27T20:00:00Z",
+			eligibleMatches: 20,
+			qualifiers: [alert],
+		};
+		expect(
+			formatStatus({ ...recorded, lastCheck: check }, "Africa/Lagos", 0.02),
+		).toContain("Edge filter: ≥ +2.0%");
 	});
 
 	test("sorts the alert digest by edge, highest first", () => {

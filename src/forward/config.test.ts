@@ -12,6 +12,7 @@ describe("loadForwardConfig", () => {
 		expect(config.telegramOwnerId).toBe(12345678);
 		expect(config.telegramBotToken).toBe("test-token");
 		expect(config.pollMinutes).toBe(120);
+		expect(config.minimumEdge).toBe(0.02);
 		expect(config.timeZone).toBe("Africa/Lagos");
 		expect(config.oddsApiBaseUrl).toBe("https://api.the-odds-api.com/v4");
 	});
@@ -24,5 +25,8 @@ describe("loadForwardConfig", () => {
 		expect(() =>
 			loadForwardConfig({ ODDS_API_KEY: "k", TELEGRAM_OWNER_ID: "me" }),
 		).toThrow("TELEGRAM_OWNER_ID must be a positive whole number");
+		expect(() =>
+			loadForwardConfig({ ODDS_API_KEY: "k", FORWARD_MIN_EDGE: "2" }),
+		).toThrow("FORWARD_MIN_EDGE must be a decimal fraction between 0 and 1");
 	});
 });
