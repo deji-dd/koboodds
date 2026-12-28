@@ -4,13 +4,14 @@ import { loadForwardConfig } from "../src/forward/config";
 import {
 	formatAlertDigest,
 	formatHistory,
+	formatShortlistChangeDigest,
 	formatStatus,
 } from "../src/forward/format";
 import {
 	loadForwardState,
 	recordAlerts,
 	saveForwardState,
-	selectNewAlerts,
+	selectShortlistChanges,
 	updateLastCheck,
 } from "../src/forward/ledger";
 import { findValueAlerts } from "../src/forward/value-alert";
@@ -39,7 +40,7 @@ let lastSuccessfulCheckAt: string | null = null;
 async function runCheck(sendAlerts: boolean): Promise<{
 	eligibleMatches: number;
 	qualifiers: number;
-	newAlerts: number;
+	alertChanges: number;
 }> {
 	if (busy) {
 		throw new Error("A check is already running");
@@ -67,7 +68,7 @@ async function runCheck(sendAlerts: boolean): Promise<{
 		const qualifiers = allQualifiers.filter(
 			(alert) => alert.expectedValue >= config.minimumEdge,
 		);
-		const newAlerts = selectNewAlerts(state, qualifiers);
+		const changes = selectShortlistChanges(state, qualifiers);
 		let nextState = updateLastCheck(
 			state,
 			snapshot.fetchedAt,
@@ -75,13 +76,21 @@ async function runCheck(sendAlerts: boolean): Promise<{
 			qualifiers,
 			snapshot.quota,
 		);
-		if (sendAlerts && newAlerts.length > 0) {
+		if (sendAlerts && changes.length > 0) {
 			await bot.api.sendMessage(
 				chatId,
-				formatAlertDigest(newAlerts, config.timeZone),
+				formatShortlistChangeDigest(
+					changes,
+					config.timeZone,
+					config.minimumEdge,
+				),
 				{ parse_mode: "HTML" },
 			);
-			nextState = recordAlerts(nextState, newAlerts, snapshot.fetchedAt);
+			nextState = recordAlerts(
+				nextState,
+				changes.map((change) => change.alert),
+				snapshot.fetchedAt,
+			);
 		}
 		state = nextState;
 		saveForwardState(config.statePath, state);
@@ -89,7 +98,7 @@ async function runCheck(sendAlerts: boolean): Promise<{
 		return {
 			eligibleMatches: upcoming.length,
 			qualifiers: qualifiers.length,
-			newAlerts: newAlerts.length,
+			alertChanges: changes.length,
 		};
 	} finally {
 		busy = false;
@@ -162,7 +171,7 @@ bot.command("refresh", async (ctx) => {
 	try {
 		const result = await runCheck(true);
 		return ctx.reply(
-			`Checked ${result.eligibleMatches} upcoming EPL matches. Picks above the +${(config.minimumEdge * 100).toFixed(1)}% edge filter: ${result.qualifiers}. New alerts sent: ${result.newAlerts}.`,
+			`Checked ${result.eligibleMatches} upcoming EPL matches. Picks above the +${(config.minimumEdge * 100).toFixed(1)}% edge filter: ${result.qualifiers}. Shortlist-change alerts sent: ${result.alertChanges}.`,
 		);
 	} catch (error) {
 		return ctx.reply(

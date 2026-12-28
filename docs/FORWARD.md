@@ -34,7 +34,16 @@ labelled, but it is not the same evidence as this EPL lead.
   only if it is strictly greater than 1 (ties: higher fair probability, then
   home, draw, away). At most one alert per match.
 - **Recorded pick:** the **first qualifying snapshot** for a match becomes its
-  paper pick. Later snapshots for that same match are not alerted again.
+  paper pick. Later qualifying snapshots never replace that recorded pick.
+- **Shortlist-change alerts (owner request, 2026-12-28):** every check compares
+  the current qualifying shortlist with the previous check's shortlist. A
+  Telegram digest is sent when a match newly clears the edge filter, re-enters
+  it after dropping below it, or its value selection changes while it is on
+  the shortlist. A match that stays on the shortlist with the same selection is
+  not re-alerted just because its edge moved. These follow-up alerts are
+  notifications only: they are not new paper picks and do not change the
+  recorded first-selection ledger. `/shortlist` always shows the current
+  snapshot.
 - **Settlement:** one flat paper unit at the displayed best price; 0% tax, as
   the owner stated. This is a paper tracker, not a staking instruction.
 - Only matches whose `commence_time` is after the snapshot time are eligible.
@@ -99,7 +108,10 @@ bun run forward:bot       # starts the Telegram long-polling bot and periodic ch
 
 Bot commands: `/start`, `/help`, `/shortlist` (latest check), `/refresh` (fresh
 check, costs 1 credit), `/status`, `/history`. Automatic checks send one
-digest of new alerts. A new alert is recorded only after Telegram accepts it.
+digest of shortlist changes (new qualifiers, filter re-entries or changed
+selections). A first-time alert is recorded as the match's paper pick only
+after Telegram accepts it; follow-up shortlist notifications do not replace the
+recorded pick.
 
 ## Quota and safety
 

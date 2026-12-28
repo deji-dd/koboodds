@@ -1,4 +1,4 @@
-import type { ForwardAlert, ForwardState } from "./ledger";
+import type { ForwardAlert, ForwardState, ShortlistChange } from "./ledger";
 import type { ValueAlert } from "./value-alert";
 
 export function escapeHtml(value: string): string {
@@ -74,6 +74,45 @@ export function formatAlertDigest(
 		.map((alert, index) => formatPick(alert, timeZone, index + 1))
 		.join("\n\n");
 	return `${header}\n\n${body}\n\n<i>Paper alerts only. A value side is not a predicted winner. On the Torn City Bookie, take a pick only at or above the minimum odds.</i>`;
+}
+
+function shortlistChangeHeading(
+	change: ShortlistChange,
+	minimumEdge: number,
+): string {
+	switch (change.kind) {
+		case "new":
+			return "🆕 <b>NEW QUALIFYING PICK</b>";
+		case "selection-changed":
+			return `🔄 <b>SELECTION CHANGED</b> — was <b>${escapeHtml(change.previousSelectionLabel ?? "a different selection")}</b>`;
+		case "reentered":
+			return `↩️ <b>BACK ABOVE +${(minimumEdge * 100).toFixed(1)}% FILTER</b>`;
+	}
+}
+
+/** A digest of changes to the current shortlist since the previous check. */
+export function formatShortlistChangeDigest(
+	changes: readonly ShortlistChange[],
+	timeZone: string,
+	minimumEdge = 0,
+): string {
+	const sorted = [...changes].sort(
+		(left, right) =>
+			right.alert.expectedValue - left.alert.expectedValue ||
+			left.alert.commenceTime.localeCompare(right.alert.commenceTime) ||
+			left.alert.eventId.localeCompare(right.alert.eventId),
+	);
+	const header = `🔔 <b>EPL SHORTLIST UPDATE</b>\n<i>${
+		sorted.length === 1
+			? "1 change since the last check"
+			: `${sorted.length} changes since the last check`
+	} · sorted by edge · not predictions</i>`;
+	const body = sorted
+		.map((change, index) => {
+			return `${shortlistChangeHeading(change, minimumEdge)}\n${formatPick(change.alert, timeZone, index + 1)}`;
+		})
+		.join("\n\n");
+	return `${header}\n\n${body}\n\n<i>Paper alerts only. A value side is not a predicted winner. The recorded paper pick stays the first qualifying selection for a match; later shortlist alerts do not replace it. On the Torn City Bookie, take a pick only at or above the minimum odds.</i>`;
 }
 
 export function formatHistory(

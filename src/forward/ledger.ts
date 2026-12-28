@@ -61,15 +61,60 @@ export function alertIdFor(alert: ValueAlert): string {
 	return `${alert.eventId}:${alert.selection}`;
 }
 
-/** Only the first qualifying selection per match is alerted and recorded. */
-export function selectNewAlerts(
-	state: ForwardState,
-	alerts: readonly ValueAlert[],
-): ValueAlert[] {
-	const seenEvents = new Set(state.alerts.map((alert) => alert.eventId));
-	return alerts.filter((alert) => !seenEvents.has(alert.eventId));
+export type ShortlistChangeKind = "new" | "selection-changed" | "reentered";
+
+export interface ShortlistChange {
+	alert: ValueAlert;
+	kind: ShortlistChangeKind;
+	previousSelectionLabel: string | null;
 }
 
+/**
+ * Find changes to the qualifying shortlist since the previous check.
+ *
+ * The previous shortlist is state.lastCheck.qualifiers, not the all-time alert
+ * ledger. A match stays quiet while it remains on the shortlist with the same
+ * selection. It is notified again when it newly clears the edge filter, comes
+ * back above it after dropping off, or its value selection changes.
+ */
+export function selectShortlistChanges(
+	state: ForwardState,
+	alerts: readonly ValueAlert[],
+): ShortlistChange[] {
+	const previous = new Map(
+		(state.lastCheck?.qualifiers ?? []).map((alert) => [alert.eventId, alert]),
+	);
+	const recorded = new Map(state.alerts.map((alert) => [alert.eventId, alert]));
+	const changes: ShortlistChange[] = [];
+	for (const alert of alerts) {
+		const prior = previous.get(alert.eventId);
+		if (prior?.selection === alert.selection) {
+			continue;
+		}
+		const context = prior ?? recorded.get(alert.eventId);
+		if (context === undefined) {
+			changes.push({ alert, kind: "new", previousSelectionLabel: null });
+		} else if (context.selection !== alert.selection) {
+			changes.push({
+				alert,
+				kind: "selection-changed",
+				previousSelectionLabel: context.selectionLabel,
+			});
+		} else {
+			changes.push({
+				alert,
+				kind: "reentered",
+				previousSelectionLabel: null,
+			});
+		}
+	}
+	return changes;
+}
+
+/**
+ * Record only the first qualifying selection per match as the paper pick.
+ * Later shortlist notifications do not replace that recorded pick.
+ */
 export function recordAlerts(
 	state: ForwardState,
 	alerts: readonly ValueAlert[],

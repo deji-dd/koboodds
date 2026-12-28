@@ -368,6 +368,12 @@ login, and needs a fresh Telegram bot token (kobosol's retired token/database
 must not be reused). It is implemented in `src/forward`, `src/odds/the-odds-api.ts`
 and `scripts/forward-bot.ts`.
 
+On 2026-12-28 the owner asked for an alert whenever the shortlist changes — a
+new match clears the edge filter, a previously recorded match re-enters it, or
+the value selection changes. These are notification-only shortlist-change
+alerts; the paper ledger still records only the first qualifying selection per
+match. See `docs/FORWARD.md`.
+
 The same day the owner approved production deployment for this paper alert
 service: `Dockerfile`, `docker-compose.yml`, `.github/workflows/deploy.yml`,
 `scripts/sync-env.sh` and `scripts/deploy.sh`; see `docs/DEPLOY.md`. The

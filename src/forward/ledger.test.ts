@@ -1,11 +1,16 @@
 import { describe, expect, test } from "bun:test";
 
-import { formatAlertDigest, formatHistory, formatStatus } from "./format";
+import {
+	formatAlertDigest,
+	formatHistory,
+	formatShortlistChangeDigest,
+	formatStatus,
+} from "./format";
 import {
 	alertIdFor,
 	emptyForwardState,
 	recordAlerts,
-	selectNewAlerts,
+	selectShortlistChanges,
 } from "./ledger";
 import type { ValueAlert } from "./value-alert";
 
@@ -27,15 +32,133 @@ const alert: ValueAlert = {
 };
 
 describe("forward ledger", () => {
-	test("alerts only the first qualifying selection per match", () => {
+	test("records only the first qualifying selection per match", () => {
 		const state = emptyForwardState();
-		expect(selectNewAlerts(state, [alert])).toHaveLength(1);
 		const next = recordAlerts(state, [alert], "2026-12-27T20:00:00Z");
 		expect(next.alerts[0]?.alertId).toBe(alertIdFor(alert));
-		expect(selectNewAlerts(next, [alert])).toEqual([]);
-		expect(selectNewAlerts(next, [{ ...alert, selection: "away" }])).toEqual(
-			[],
+		const changed = recordAlerts(
+			next,
+			[{ ...alert, selection: "away" }],
+			"2026-12-28T20:00:00Z",
 		);
+		expect(changed.alerts).toHaveLength(1);
+		expect(changed.alerts[0]?.selection).toBe("home");
+	});
+
+	test("treats a match with no previous shortlist entry as new", () => {
+		expect(selectShortlistChanges(emptyForwardState(), [alert])).toEqual([
+			{ alert, kind: "new", previousSelectionLabel: null },
+		]);
+	});
+
+	test("does not re-alert while the same selection stays on the shortlist", () => {
+		const state = {
+			...emptyForwardState(),
+			lastCheck: {
+				checkedAt: "2026-12-27T20:00:00Z",
+				eligibleMatches: 20,
+				qualifiers: [alert],
+			},
+		};
+		const higher = { ...alert, expectedValue: 0.12, bestPrice: 2.2 };
+		expect(selectShortlistChanges(state, [higher])).toEqual([]);
+	});
+
+	test("alerts when the value selection changes", () => {
+		const state = {
+			...emptyForwardState(),
+			lastCheck: {
+				checkedAt: "2026-12-27T20:00:00Z",
+				eligibleMatches: 20,
+				qualifiers: [alert],
+			},
+		};
+		const changed = {
+			...alert,
+			selection: "away" as const,
+			selectionLabel: "Away FC to win",
+		};
+		expect(selectShortlistChanges(state, [changed])).toEqual([
+			{
+				alert: changed,
+				kind: "selection-changed",
+				previousSelectionLabel: "Home FC to win",
+			},
+		]);
+	});
+
+	test("alerts again when a recorded selection re-enters the filter", () => {
+		const recorded = recordAlerts(
+			emptyForwardState(),
+			[alert],
+			"2026-12-27T20:00:00Z",
+		);
+		const state = {
+			...recorded,
+			lastCheck: {
+				checkedAt: "2026-12-28T10:00:00Z",
+				eligibleMatches: 20,
+				qualifiers: [],
+			},
+		};
+		expect(selectShortlistChanges(state, [alert])).toEqual([
+			{ alert, kind: "reentered", previousSelectionLabel: null },
+		]);
+	});
+
+	test("alerts when a recorded selection is replaced by a new qualifier", () => {
+		const recorded = recordAlerts(
+			emptyForwardState(),
+			[alert],
+			"2026-12-27T20:00:00Z",
+		);
+		const state = {
+			...recorded,
+			lastCheck: {
+				checkedAt: "2026-12-28T10:00:00Z",
+				eligibleMatches: 20,
+				qualifiers: [],
+			},
+		};
+		const changed = {
+			...alert,
+			selection: "away" as const,
+			selectionLabel: "Away FC to win",
+		};
+		expect(selectShortlistChanges(state, [changed])).toEqual([
+			{
+				alert: changed,
+				kind: "selection-changed",
+				previousSelectionLabel: "Home FC to win",
+			},
+		]);
+	});
+
+	test("formats shortlist-change digests with the reason for each alert", () => {
+		const changed = {
+			...alert,
+			eventId: "evt-2",
+			selection: "away" as const,
+			selectionLabel: "Away FC to win",
+		};
+		const text = formatShortlistChangeDigest(
+			[
+				{ alert, kind: "new", previousSelectionLabel: null },
+				{
+					alert: changed,
+					kind: "selection-changed",
+					previousSelectionLabel: "Home FC to win",
+				},
+				{ alert, kind: "reentered", previousSelectionLabel: null },
+			],
+			"Africa/Lagos",
+			0.02,
+		);
+		expect(text).toContain("EPL SHORTLIST UPDATE");
+		expect(text).toContain("NEW QUALIFYING PICK");
+		expect(text).toContain("SELECTION CHANGED");
+		expect(text).toContain("was <b>Home FC to win</b>");
+		expect(text).toContain("BACK ABOVE +2.0% FILTER");
 	});
 
 	test("formats a readable HTML alert with minimum odds", () => {
