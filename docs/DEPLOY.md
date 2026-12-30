@@ -1,5 +1,9 @@
 # DEPLOY — production alert bot
 
+> **RETIRED — 2026-12-30.** The production container, volume, images and
+> `/opt/koboodds` deploy directory have been removed and the repo is archived.
+> See [`RETIREMENT.md`](RETIREMENT.md). This document is history only.
+
 **Owner approval:** 2026-12-27. The owner explicitly asked for the production
 container, GitHub deployment workflow and the same env-sync pattern as the
 earlier repos. The earlier "no deployment yet" note is superseded for this

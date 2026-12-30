@@ -4,8 +4,12 @@
 in full before writing anything. This file only records environment facts and
 rules that are easy to forget.
 
-## Current state (2026-12-27)
+## Current state (2026-12-30)
 
+- **RETIRED — 2026-12-30 by owner.** No viable edge; the production alert bot
+  was torn down (container, volume, images, `/opt/koboodds`), the GitHub repo
+  archived, and the repo is read-only. See `docs/RETIREMENT.md`. Do not revive,
+  redeploy, or add candidates on these data.
 - **Phase 2 complete — gate FAILED, NO EDGE; the project is stopped.** Read
   `docs/VALIDATION.md`; do not start Phase 3, retune the model, or start another
   candidate on that dataset. Phase 0 PASS is in `docs/DATA.md`.

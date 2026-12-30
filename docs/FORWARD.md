@@ -1,5 +1,8 @@
 # FORWARD — EPL sharp-value alert bot
 
+> **RETIRED — 2026-12-30.** The production alert bot is torn down and the
+> project is retired. See [`RETIREMENT.md`](RETIREMENT.md). Do not revive it.
+
 **Owner instruction (2026-12-27):** set up a Telegram bot that sends normal
 match/selection alerts for the EPL sharp-book lead. The owner will use the
 alerts on the Torn City in-game Bookie. There is **no Torn City integration**:

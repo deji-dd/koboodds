@@ -1,5 +1,9 @@
 # koboodds — Plan & Brief
 
+> **RETIRED — 2026-12-30.** The owner retired the project: no screen found a
+> viable edge, the production alert bot is torn down and the repo is archived
+> read-only. See [`RETIREMENT.md`](RETIREMENT.md). Do not revive it.
+
 **Created:** 2026-12-18
 **Status:** NO CONFIRMED EDGE. The EPL, multi-league/sport and other-market/model
 screens failed. A sharp-book-value screen passed its 77-candidate-corrected gate
